@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bims Çimento Oranı – Yeni Tema</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin:0;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe, #f0fdf4);
+      color:#1f2937;
+    }
+
+    .app {
+      padding:15px;
+    }
+
+    .card {
+      background:#ffffff;
+      border-radius:20px;
+      padding:18px;
+      max-width:600px;
+      margin:auto;
+      box-shadow:0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      font-size:22px;
+      margin-bottom:10px;
+      color:#0f172a;
+    }
+
+    label {
+      font-size:13px;
+      color:#374151;
+      margin-bottom:4px;
+    }
+
+    input, select {
+      width:100%;
+      height:55px;
+      border-radius:12px;
+      border:1px solid #cbd5f5;
+      padding:0 12px;
+      font-size:16px;
+      background:#f8fafc;
+    }
+
+    input:focus, select:focus {
+      outline:none;
+      border-color:#3b82f6;
+      background:#ffffff;
+    }
+
+    .grid {
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .row {
+      display:flex;
+      gap:10px;
+    }
+
+    .row > div {
+      flex:1;
+    }
+
+    button {
+      width:100%;
+      height:55px;
+      border:none;
+      border-radius:12px;
+      font-size:17px;
+      font-weight:bold;
+      margin-top:8px;
+    }
+
+    .primary {
+      background:linear-gradient(135deg,#3b82f6,#06b6d4);
+      color:white;
+    }
+
+    .secondary {
+      background:#e5e7eb;
+    }
+
+    .result {
+      margin-top:15px;
+      padding:15px;
+      border-radius:14px;
+      background:#ecfeff;
+      border:1px solid #67e8f9;
+      text-align:center;
+    }
+
+    .value {
+      font-size:32px;
+      font-weight:bold;
+      color:#0ea5e9;
+    }
+
+    .hidden { display:none; }
+
+    .error {
+      color:#dc2626;
+      margin-top:8px;
+      font-weight:bold;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+<div class="card">
+
+<h1>Bims Çimento Hesaplayıcı</h1>
+
+<div class="grid">
+
+<div>
+<label>Reçete</label>
+<input id="recete" type="number">
+</div>
+
+<div class="row">
+<div>
+<label>Mikser</label>
+<input id="mikser" type="number">
+</div>
+<div>
+<label>Palet</label>
+<input id="palet" type="number">
+</div>
+</div>
+
+<div>
+<label>Bims Boyutu</label>
+<select id="bims">
+<option value="">Seçiniz</option>
+<option value="33">10'luk → 33 adet</option>
+<option value="27">13,5'luk → 27 adet</option>
+<option value="24">15'lik → 24 adet</option>
+<option value="18">20'lik → 18 adet</option>
+<option value="15">25'lik → 15 adet</option>
+<option value="ozel">Özel</option>
+</select>
+</div>
+
+<div id="ozelDiv" class="hidden">
+<label>Özel Adet</label>
+<input id="ozel" type="number">
+</div>
+
+<button class="primary" onclick="hesapla()">HESAPLA</button>
+<button class="secondary" onclick="temizle()">TEMİZLE</button>
+
+<div id="error" class="error"></div>
+
+<div id="sonucBox" class="result hidden">
+<div>Çimento Oranı</div>
+<div id="sonuc" class="value">0,00</div>
+</div>
+
+<div id="hedefDiv" class="hidden">
+<label>İstediğim Oran</label>
+<input id="hedefOran" type="number">
+<button class="primary" onclick="receteHesapla()">REÇETEYİ HESAPLA</button>
+</div>
+
+<div id="receteSonucBox" class="result hidden">
+<div>Gerekli Reçete</div>
+<div id="receteSonuc" class="value">0,00</div>
+</div>
+
+</div>
+</div>
+</div>
+
+<script>
+const bims=document.getElementById('bims');
+const ozelDiv=document.getElementById('ozelDiv');
+const error=document.getElementById('error');
+
+bims.addEventListener('change',()=>{
+ if(bims.value==='ozel') ozelDiv.classList.remove('hidden');
+ else ozelDiv.classList.add('hidden');
+});
+
+function getBims(){
+ if(bims.value==='ozel') return parseFloat(document.getElementById('ozel').value);
+ return parseFloat(bims.value);
+}
+
+function hesapla(){
+ const r=parseFloat(recete.value);
+ const m=parseFloat(mikser.value);
+ const p=parseFloat(palet.value);
+ const b=getBims();
+
+ error.textContent='';
+ if([r,m,p,b].some(v=>isNaN(v)||v===0)){
+  error.textContent='Eksik veya hatalı veri';
+  return;
+ }
+
+ const oran=(r*m)/(p*b);
+ sonuc.innerText=oran.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ sonucBox.classList.remove('hidden');
+ hedefDiv.classList.remove('hidden');
+}
+
+function receteHesapla(){
+ const hedef=parseFloat(hedefOran.value);
+ const m=parseFloat(mikser.value);
+ const p=parseFloat(palet.value);
+ const b=getBims();
+
+ error.textContent='';
+ if([hedef,m,p,b].some(v=>isNaN(v)||v===0)){
+  error.textContent='Eksik veri';
+  return;
+ }
+
+ const recete=(hedef*p*b)/m;
+ receteSonuc.innerText=recete.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ receteSonucBox.classList.remove('hidden');
+}
+
+function temizle(){
+ document.querySelectorAll('input').forEach(i=>i.value='');
+ bims.value='';
+ ozelDiv.classList.add('hidden');
+ error.textContent='';
+ sonucBox.classList.add('hidden');
+ receteSonucBox.classList.add('hidden');
+ hedefDiv.classList.add('hidden');
+}
+</script>
+</body>
+</html>
